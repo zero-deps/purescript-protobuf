@@ -1,0 +1,26 @@
+edition = "2026";
+
+package example;
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.FieldOptions {
+  bool may_omit = 50001;
+}
+
+message Reply {
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    STATUS_ACCEPTED = 1;
+    STATUS_REJECTED = 2;
+  }
+  message Error {
+    string message = 1;
+  }
+  Status status = 1;
+  int64 sequence = 2 [(may_omit) = true];
+  oneof outcome {
+    bytes result = 3;
+    Error error = 4;
+  }
+}

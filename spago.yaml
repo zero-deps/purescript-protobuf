@@ -1,0 +1,40 @@
+package:
+  name: protobuf
+  build:
+    strict: true
+  dependencies:
+    - arraybuffer-types
+    - arrays
+    - b64
+    - bifunctors
+    - datetime
+    - datetime-parsing
+    - either
+    - exceptions
+    - foldable-traversable
+    - foreign-object
+    - formatters
+    - integers
+    - js-date
+    - lists
+    - maybe
+    - nullable
+    - numbers
+    - parsing
+    - prelude
+    - st
+    - strings
+    - tailrec
+    - transformers
+    - tuples
+    - unsafe-coerce
+  test:
+    strict: true
+    main: Test.Main
+    dependencies:
+      - console
+      - effect
+      - node-process
+workspace:
+  packageSet:
+    registry: 87.3.1

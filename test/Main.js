@@ -1,6 +1,3 @@
 "use strict"
 
-exports["printBytes"] = function(xs) {
-  return xs.join(" ")
-}
-
+export const printBytes = bytes => bytes.join(" ")

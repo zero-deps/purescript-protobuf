@@ -5,11 +5,12 @@ import Effect.Console (log)
 import Prelude (class Eq, class Show, Unit, discard, pure, show, unit, negate, ($), (<>), (==))
 import Proto.Uint8Array (Uint8Array, fromArray)
 import Data.Either (Either(Left, Right))
-import Node.Process (exit)
+import Node.Process (exit')
 import Proto.Decode as Decode
 import Proto.Encode as Encode
 import Proto.BigInt (BigInt)
 import Proto.BigInt (fromNumber, fromString) as BigInt
+import Test.Message as Message
 
 main :: Effect Unit
 main = do
@@ -24,6 +25,7 @@ main = do
   case_bigint_max_long
   case_bigint_min_long
   case_bigint_zero
+  Message.test
 
 case_eq :: Effect Unit
 case_eq = do
@@ -32,7 +34,7 @@ case_eq = do
   if xs == ys then log "case_eq: ok"
   else do
     log "case_eq: failed"
-    exit 99
+    exit' 99
 
 case_int_zero :: Effect Unit
 case_int_zero = do
@@ -43,7 +45,7 @@ case_int_zero = do
     Left err -> do
       log $ printBytes encoded
       log $ show err
-      exit 1
+      exit' 1
     Right { val } -> assertEqual val x
   log "case_int_zero: ok"
 
@@ -56,7 +58,7 @@ case_int_max = do
     Left err -> do
       log $ printBytes encoded
       log $ show err
-      exit 2
+      exit' 2
     Right { val } -> assertEqual val x
   log "case_int_max: ok"
 
@@ -69,7 +71,7 @@ case_int_min = do
     Left err -> do
       log $ printBytes encoded
       log $ show err
-      exit 3
+      exit' 3
     Right { val } -> assertEqual val x
   log "case_int_min: ok"
 
@@ -82,7 +84,7 @@ case_long_maxint = do
     Left err -> do
       log $ printBytes encoded
       log $ show err
-      exit 4
+      exit' 4
     Right { val } -> assertEqual val x
   log "case_long_maxint: ok"
 
@@ -95,7 +97,7 @@ case_long_minint = do
     Left err -> do
       log $ printBytes encoded
       log $ show err
-      exit 5
+      exit' 5
     Right { val } -> assertEqual val x
   log "case_long_minint: ok"
 
@@ -127,7 +129,7 @@ case_bigint name x = do
     Left err -> do
       log $ printBytes encoded
       log $ show err
-      exit 5
+      exit' 5
     Right { val } -> assertEqual val x
   log $ name <> ": ok"
 
@@ -137,6 +139,6 @@ assertEqual actual expected =
   else do
     log $ "  actual: " <> show actual
     log $ "expected: " <> show expected
-    exit 99
+    exit' 99
 
 foreign import printBytes :: Uint8Array -> String

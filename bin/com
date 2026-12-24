@@ -1,2 +1,0 @@
-npx spago build && \
-npx purs bundle 'output/**/*.js' -o 'bin/compiled.js' -m Proto.Encode -m Proto.Decode
