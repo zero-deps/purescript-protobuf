@@ -37,4 +37,4 @@ package:
       - node-process
 workspace:
   packageSet:
-    registry: 87.3.1
+    registry: 88.0.0
