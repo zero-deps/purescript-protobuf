@@ -1,6 +1,6 @@
 module Proto.Message
-  ( Message, message, Schema, field, encode, required, optional, repeated, dictionary
-  , string, byteString, boolean, int32, int64, uint32, timestamp, enumeration, alternative, choice, Alternative, Field, Encoder, Reader
+  ( Message, message, Schema, field, encode, required, optional, repeated, dictionary, dictionaryWith
+  , string, byteString, boolean, double, int32, int64, uint32, timestamp, enumeration, alternative, choice, Alternative, Field, Encoder, Reader
   ) where
 
 import Prelude
@@ -39,7 +39,7 @@ type Message a = Encoder a
 foreign import isSafeInteger :: Number -> Boolean
 foreign import utf8 :: Uint8Array -> Nullable String
 foreign import subarray :: Uint8Array -> Int -> Int -> Uint8Array
-foreign import dictionaryObject :: Array (Array String) -> Object String
+foreign import dictionaryObject :: forall a. Array { key :: String, value :: a } -> Object a
 
 encode :: forall a m. MonadThrow Error m => Message a -> a -> m Uint8Array
 encode codec value = case toMaybe (codec.encode value) of
@@ -80,6 +80,12 @@ boolean = numeric Encode.boolean case _ of
   0.0 -> Just false
   1.0 -> Just true
   _ -> Nothing
+
+double :: Encoder Number ()
+double =
+  { encode: notNull <<< Encode.double, wire: 1, nested: false
+  , read: \bytes start -> either (const (Left "")) Right (Decode.double bytes start)
+  }
 
 int32 :: Encoder Int ()
 int32 = numeric Encode.signedVarint32 Int.fromNumber
@@ -227,14 +233,17 @@ choice alternatives = collect Choice (map (\(Alternative a) -> a.member) alterna
   if Array.null chunks then Nothing else Just chunks
 
 dictionary :: Int -> Field (Object String)
-dictionary number = collect Dictionary [ member number entry ]
+dictionary number = dictionaryWith number string ""
+
+dictionaryWith :: forall a r. Int -> Encoder a r -> a -> Field (Object a)
+dictionaryWith number codec fallback = collect Dictionary [ member number entry ]
   (Just <<< dictionaryObject <<< map pair <<< ordered)
   (map Array.concat <<< traverse (tagged number entry) <<< Object.toArrayWithKey (\k v -> { key: notNull k, value: notNull v }))
   where
-  pair item = [ fromMaybe "" (toMaybe item.key), fromMaybe "" (toMaybe item.value) ]
+  pair item = { key: fromMaybe "" (toMaybe item.key), value: fromMaybe fallback (toMaybe item.value) }
   entry = message $ (\key value -> { key, value })
     <$> field "key" _.key (optional 1 string)
-    <*> field "value" _.value (optional 2 string)
+    <*> field "value" _.value (optional 2 codec)
 
 parseFields :: forall s. Object (Slot s) -> Uint8Array -> ST s (Either String Unit)
 parseFields slots bytes = tailRecM go 0

@@ -23,4 +23,7 @@ message Reply {
     bytes result = 3;
     Error error = 4;
   }
+  double amount = 5;
+  map<string, double> rates = 6;
+  map<string, string> names = 7;
 }

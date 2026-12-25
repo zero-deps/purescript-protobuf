@@ -15,6 +15,7 @@ export function fixture(schema, variant = 0) {
       [ScalarType.STRING]: "Привіт 🌍 " + f.localName,
       [ScalarType.BYTES]: Uint8Array.of(0, 128, 255),
       [ScalarType.INT64]: BigInt(Number.MAX_SAFE_INTEGER),
+      [ScalarType.DOUBLE]: -123.45,
       [ScalarType.INT32]: -120,
       [ScalarType.UINT32]: 4294967295,
       [ScalarType.BOOL]: false,
@@ -25,7 +26,7 @@ export function fixture(schema, variant = 0) {
       const member = f.fields[variant % f.fields.length]
       return [f.localName, { case: member.localName, value: value(member) }]
     }
-    if (f.fieldKind === "map") return [f.localName, { first: "1", second: "2" }]
+    if (f.fieldKind === "map") return [f.localName, f.scalar === ScalarType.DOUBLE ? { first: 0, second: 42.03 } : { first: "1", second: "2" }]
     return [f.localName, f.fieldKind === "list" ? [value(f), value(f)] : value(f)]
   }))
 }

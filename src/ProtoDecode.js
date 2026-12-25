@@ -1,27 +1,10 @@
 "use strict"
 
-export const joinFloat64 = bitsLow => bitsHigh => {
-  var TWO_TO_32 = 4294967296
-  var TWO_TO_52 = 4503599627370496
-  var sign = ((bitsHigh >> 31) * 2 + 1)
-  var exp = (bitsHigh >>> 20) & 0x7FF
-  var mant = TWO_TO_32 * (bitsHigh & 0xFFFFF) + bitsLow
-
-  if (exp == 0x7FF) {
-    if (mant) {
-      return NaN
-    } else {
-      return sign * Infinity
-    }
-  }
-
-  if (exp == 0) {
-    // Denormal.
-    return sign * Math.pow(2, -1074) * mant
-  } else {
-    return sign * Math.pow(2, exp - 1075) *
-            (mant + TWO_TO_52)
-  }
+export const joinFloat64 = low => high => {
+  const view = new DataView(new ArrayBuffer(8))
+  view.setInt32(0, low, true)
+  view.setInt32(4, high, true)
+  return view.getFloat64(0, true)
 }
 
 const joinUint64 = (bitsLow, bitsHigh) => {

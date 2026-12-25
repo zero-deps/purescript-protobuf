@@ -62,7 +62,7 @@ const source = generate(schema, { moduleName: "Test.Generated", omittable })
 
 See [the example schema](codegen/example.proto) and [its generated types and codecs](test/Generated.purs). Fields have explicit presence. Singular fields are required unless marked with the supplied boolean field option. Omit the third argument to require every singular field. Enum value zero is reserved for unspecified values and the decoder rejects it.
 
-The generator handles nonrecursive messages and enums in one file, oneofs, unpacked repeated fields, string-to-string maps, timestamps, strings, bytes, booleans, int32, uint32 and int64. A `service` callback can add RPC bindings to the same module.
+The generator handles nonrecursive messages and enums in one file, oneofs, unpacked repeated fields, string-keyed maps of strings or doubles, double, timestamps, strings, bytes, booleans, int32, uint32 and int64. A `service` callback can add RPC bindings to the same module.
 
 ## Build and test
 

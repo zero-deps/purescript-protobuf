@@ -2,9 +2,10 @@
 module Test.Generated where
 
 import Prelude (($), (<$>), (<*>), class Eq, class Ord)
-import Proto.Message (Encoder, Message, alternative, byteString, choice, enumeration, field, int64, message, optional, required, string)
+import Proto.Message (Encoder, Message, alternative, byteString, choice, dictionary, dictionaryWith, double, enumeration, field, int64, message, optional, required, string)
 import Data.Nullable (Nullable, notNull, null)
 import Proto.Uint8Array (Uint8Array)
+import Foreign.Object (Object)
 
 data ReplyStatus = ReplyStatusAccepted | ReplyStatusRejected
 derive instance Eq ReplyStatus
@@ -35,11 +36,14 @@ type Reply =
   { status :: ReplyStatus
   , sequence :: Nullable Number
   , outcome :: ReplyOutcome
+  , amount :: Number
+  , rates :: Object Number
+  , names :: Object String
   }
 
 msgReply :: Message Reply
 msgReply = message $
-  (\status sequence outcome -> { status, sequence, outcome })
+  (\status sequence outcome amount rates names -> { status, sequence, outcome, amount, rates, names })
     <$> field "status" _.status (required 1 enumReplyStatus)
     <*> field "sequence" _.sequence (optional 2 int64)
     <*> field "outcome" _.outcome (choice
@@ -50,3 +54,6 @@ msgReply = message $
         ReplyError value -> notNull value
         _ -> null)
       ])
+    <*> field "amount" _.amount (required 5 double)
+    <*> field "rates" _.rates (dictionaryWith 6 double 0.0)
+    <*> field "names" _.names (dictionary 7)

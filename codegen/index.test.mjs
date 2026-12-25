@@ -38,3 +38,20 @@ test("both alternatives round trip with Protobuf-ES and maintain explicit presen
   assert.equal(msgReply.decode(toBinary(reply, input)), null)
   assert.throws(() => plain(9007199254740992n), RangeError)
 })
+
+test("double fields and numeric maps preserve IEEE values and reject truncated data", () => {
+  const reply = schema.messages[0]
+  for (const amount of [0, -0, 0.29, -123.45, 1024 - 2 ** -43, Number.MIN_VALUE, Number.MAX_VALUE, Infinity, -Infinity, NaN]) {
+    const input = create(reply, { ...fixture(reply), amount, rates: { USD: amount } })
+    const decoded = msgReply.decode(toBinary(reply, input))
+    assert(Object.is(decoded.amount, amount))
+    assert(Object.is(decoded.rates.USD, amount))
+    const output = fromBinary(reply, msgReply.encode(decoded))
+    assert(Object.is(output.amount, amount))
+    assert(Object.is(output.rates.USD, amount))
+  }
+  const bytes = toBinary(reply, create(reply, { ...fixture(reply), rates: {}, names: {} }))
+  assert.equal(msgReply.decode(bytes.slice(0, -1)), null)
+  const defaults = msgReply.decode(Uint8Array.of(...bytes, 50, 0))
+  assert.equal(defaults.rates[""], 0)
+})

@@ -21,6 +21,7 @@ const scalars = new Map([
   [ScalarType.BYTES, ["Uint8Array", "byteString"]],
   [ScalarType.BOOL, ["Boolean", "boolean"]],
   [ScalarType.INT32, ["Int", "int32"]],
+  [ScalarType.DOUBLE, ["Number", "double"]],
   [ScalarType.UINT32, ["Number", "uint32"]],
   [ScalarType.INT64, ["Number", "int64"]],
 ])
@@ -91,8 +92,13 @@ export function generate(schema, { moduleName, omittable, service, banner }) {
       return [type, "choice\n      [ " + cases.map(c => c.wire).join("\n      , ") + "\n      ]"]
     }
     if (f.fieldKind === "map") {
-      if (f.mapKey !== ScalarType.STRING || f.scalar !== ScalarType.STRING) throw new Error("Unsupported map " + f)
+      if (f.mapKey !== ScalarType.STRING) throw new Error("Unsupported map " + f)
       use("Foreign.Object", "Object")
+      if (f.scalar === ScalarType.DOUBLE) {
+        use("Proto.Message", "dictionaryWith", "double")
+        return ["Object Number", "dictionaryWith " + f.number + " double 0.0"]
+      }
+      if (f.scalar !== ScalarType.STRING) throw new Error("Unsupported map " + f)
       use("Proto.Message", "dictionary")
       return ["Object String", "dictionary " + f.number]
     }
